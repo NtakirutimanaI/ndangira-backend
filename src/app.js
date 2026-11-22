@@ -45,17 +45,23 @@ async function connectDB() {
 
 const app = express();
 
-// CRITICAL: Connect to DB BEFORE importing routes/controllers/models
-// Use IIFE to handle async in CommonJS - this blocks module evaluation until DB connects
-(async () => {
+// Ensure DB connection on EVERY request - runs BEFORE any routes
+app.use(async (req, res, next) => {
   try {
     await connectDB();
-    console.log('Initial DB connection established before routes load');
+    next();
   } catch (err) {
-    console.error('Initial DB connection failed:', err.message);
-    // Don't throw - let middleware handle retries on first request
+    const origin = req.headers.origin;
+    const allowed = [PRODUCTION_FRONTEND_URL, 'http://localhost:5173'];
+    if (allowed.includes(origin)) {
+      res.header('Access-Control-Allow-Origin', origin);
+    } else {
+      res.header('Access-Control-Allow-Origin', PRODUCTION_FRONTEND_URL);
+    }
+    res.header('Access-Control-Allow-Credentials', 'true');
+    res.status(500).json({ error: 'Database connection failed', detail: err.message });
   }
-})();
+});
 
 // Security headers
 app.use(helmet({
