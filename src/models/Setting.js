@@ -8,6 +8,8 @@ const settingSchema = new mongoose.Schema({
   faviconUrl: { type: String, default: '/favicon.ico' },
   primaryColor: { type: String, default: '#16a34a' },
   secondaryColor: { type: String, default: '#f59e0b' },
+  // Active website theme, chosen in Admin > Settings
+  theme: { type: String, enum: ['forest', 'skyline'], default: 'forest' },
   // Brand Video (single uploaded video)
   brandVideoUrl: { type: String, default: '' },
   // Notifications
