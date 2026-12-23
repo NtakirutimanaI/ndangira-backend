@@ -19,6 +19,7 @@ const defaultSettings = {
   faviconUrl: '/favicon.ico',
   primaryColor: '#16a34a',
   secondaryColor: '#f59e0b',
+  theme: 'forest',
   // Brand Video (single uploaded video)
   brandVideoUrl: '',
   // Notifications
@@ -111,6 +112,12 @@ const validateSettings = (updates) => {
     if (sanitized.secondaryColor && !isValidColor(sanitized.secondaryColor)) {
       errors.push('Secondary color must be a valid hex color (e.g., #f59e0b)');
     }
+  }
+
+  if (updates.theme !== undefined) {
+    const allowed = Setting.schema.path('theme').enumValues;
+    if (allowed.includes(updates.theme)) sanitized.theme = updates.theme;
+    else errors.push(`Theme must be one of: ${allowed.join(', ')}`);
   }
 
   // Notifications (booleans)
